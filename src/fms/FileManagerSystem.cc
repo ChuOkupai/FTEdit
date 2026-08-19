@@ -145,15 +145,17 @@ int FileManagerSystem::exportAs(QString path, Result &result)
 
 	if(resmcs)
 	{
-		saveStream << "TopEvent propability risk:," << doubleToString(resmcs->getProbabilities().last()) << '\n';
-		saveStream << "Probability,Quantity,Events" << '\n';
+		double topProbability = resmcs->getProbabilities().last();
+		saveStream << "TopEvent propability risk:," << doubleToString(topProbability) << '\n';
+		saveStream << "Probability,Importance,Quantity,Events" << '\n';
 		QList<double> proMcs = resmcs->getProbabilities();
 		QList<QList<QString>> cs = resmcs->getMCS();
 		int m = cs.size();
 		
 		for(int i=0; i < m; i++)
 		{
-			saveStream << doubleToString(proMcs[i]) <<','<< cs[i].size()<<',';
+			saveStream << doubleToString(proMcs[i]) << ',' << (topProbability > 0.0 ? doubleToString(proMcs[i] / topProbability) : doubleToString(0.0));
+			saveStream << ',' << cs[i].size() << ',';
 			QList<QString> &l2 = cs[i];
 			saveStream << l2.first();
 			for(int j = 1; j < l2.size(); ++j)
